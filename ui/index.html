@@ -159,17 +159,24 @@ function parseMandate(text) {
   else if (/(seimbang|balanced|sedang|moderate)/.test(t)) p = { trade: 20, pos: 50, loss: 5, stop: 10 };
   else p = { trade: 20, pos: 50, loss: 5, stop: 10 }; // balanced default
 
-  // Explicit percentages override the preset, based on nearby keywords.
+  // Explicit percentages override the preset. Each number is assigned by the
+  // keywords in the clause that leads up to it (text since the previous
+  // number), so a later clause can never clobber an earlier field; a short
+  // look-ahead is used only when the leading clause names no field at all
+  // (e.g. "maks 8% per trade").
   const re = /(\d+(?:[.,]\d+)?)\s*%/g;
   let m;
+  let prevEnd = 0;
+  const fieldRe = /(stop[\s-]?loss|stoploss|posisi|position|trade|transaksi|order|perdagangan|rugi|kerugian|loss|lose)/;
   while ((m = re.exec(t)) !== null) {
     const val = parseFloat(m[1].replace(",", "."));
-    const ctx = t.slice(Math.max(0, m.index - 42), m.index + m[0].length + 28);
-    if (/(stop[\s-]?loss|stoploss)/.test(ctx)) p.stop = val;
-    else if (/(rugi|kerugian|loss)/.test(ctx) && /(hari|daily|day|ini)/.test(ctx)) p.loss = val;
-    else if (/(posisi|position)/.test(ctx)) p.pos = val;
-    else if (/(trade|transaksi|order|perdagangan)/.test(ctx)) p.trade = val;
-    else if (/(rugi|kerugian|loss)/.test(ctx)) p.loss = val;
+    let seg = t.slice(prevEnd, m.index);
+    if (!fieldRe.test(seg)) seg += t.slice(m.index + m[0].length, m.index + m[0].length + 14);
+    prevEnd = m.index + m[0].length;
+    if (/(stop[\s-]?loss|stoploss)/.test(seg)) p.stop = val;
+    else if (/(rugi|kerugian|loss|lose)/.test(seg)) p.loss = val;
+    else if (/(posisi|position)/.test(seg)) p.pos = val;
+    else if (/(trade|transaksi|order|perdagangan)/.test(seg)) p.trade = val;
   }
 
   let enabled = true;

@@ -33,6 +33,12 @@ const PORT = Number(process.env.PORT || 8080);
 const INDEX = path.join(__dirname, "index.html");
 const AGENT_STATE = path.join(__dirname, "..", "agent", "state.json");
 
+// Demo resilience: a stray ethers rejection (e.g. the public RPC answering
+// "block range too large" to an eth_getLogs poll) must not kill the server.
+process.on("unhandledRejection", (e) => {
+  console.error("[ui] unhandled rejection (ignored):", (e && (e.shortMessage || e.message)) || e);
+});
+
 const provider = getProvider();
 const wallet = getWallet(provider);
 const read = getContracts(provider); // read-only
@@ -63,10 +69,10 @@ function readBody(req) {
 }
 
 async function fetchEvents() {
-  const latest = await provider.getBlockNumber();
   const names = ["TradeExecuted", "PolicyViolation", "StopLossTriggered"];
-  for (const span of [8000, 2000, 500]) {
+  for (const span of [1500, 400, 100]) {
     try {
+      const latest = await provider.getBlockNumber();
       const from = Math.max(0, latest - span);
       let logs = [];
       for (const name of names) {
