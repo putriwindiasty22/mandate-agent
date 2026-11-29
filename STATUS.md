@@ -52,6 +52,11 @@ Ketiganya berhenti bersih dengan Ctrl+C (SIGINT). Log: `agent/market.log`, keput
 - Snapshot akhir uji: spot ±95,40; posisi terbuka 22,1181 tHSK @ entry 90,4236; PnL tak terealisasi **+109,97 tUSD**; total nilai akun 20.109,97 tUSD. Posisi ini DIBIARKAN TERBUKA di executor (milik demo berikutnya).
 - UI: `GET /` HTTP 200; `/api/state` menjawab data chain nyata (spot, policy, event TradeExecuted + PolicyViolation terbaca dari chain).
 
+## Repo publik — SELESAI ✅
+- GitHub: https://github.com/putriwindiasty22/mandate-agent (publik, branch `main`, 23 file ter-commit).
+- README.md lengkap di root (konsep, arsitektur, alamat kontrak testnet + tautan explorer, cara menjalankan, panduan demo, catatan keamanan).
+- Keamanan terverifikasi: `.wallet.json` TIDAK ter-commit (dicek via `git ls-files` lokal + tree API GitHub); `node_modules/`, `*.log`, dan `agent/state.json` ter-.gitignore. Artefak kompilasi (`artifacts/`) dan `deployments.json` sengaja dimasukkan untuk juri.
+
 ## Langkah berikutnya
 1. Jalankan tiga komponen untuk sesi demo/video: market bot → agen → UI.
 2. Rekam video demo (mandat → publish policy → agen trade → coba langgar → stop-loss skenario).
