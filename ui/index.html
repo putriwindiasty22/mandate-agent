@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mandate — AI Trading Agent with On-Chain Policy Enforcement</title>
+<style>
+  :root {
+    --bg: #0b0e14; --panel: #131722; --panel2: #171c2b; --line: #232a3d;
+    --text: #e6e9f0; --muted: #8b93a7; --accent: #4f8cff; --green: #2ebd85;
+    --red: #f6465d; --amber: #f0b90b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  header { padding: 18px 24px 6px; }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: .3px; }
+  header h1 .accent { color: var(--accent); }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; max-width: 880px; }
+  .wrap { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; padding: 14px 24px 28px; }
+  @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); }
+  .price { font-size: 30px; font-weight: 700; }
+  .price small { font-size: 14px; color: var(--muted); font-weight: 400; }
+  canvas { width: 100%; height: 220px; display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 14px; }
+  .grid .k { color: var(--muted); }
+  .grid .v { text-align: right; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--green); } .neg { color: var(--red); }
+  textarea { width: 100%; min-height: 74px; background: var(--panel2); color: var(--text);
+             border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 14px; resize: vertical; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .chip { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .chip label { display: block; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+  .chip input { width: 76px; background: transparent; border: none; color: var(--text);
+                font-size: 17px; font-weight: 600; outline: none; font-variant-numeric: tabular-nums; }
+  .chip .unit { color: var(--muted); font-size: 13px; }
+  button { background: var(--accent); color: #fff; border: none; border-radius: 8px;
+           padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  button:hover { filter: brightness(1.12); }
+  button.secondary { background: #2a3350; }
+  button.danger { background: var(--red); }
+  button:disabled { opacity: .55; cursor: wait; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .hint { color: var(--muted); font-size: 12.5px; }
+  .feed { max-height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .item { background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--muted);
+          border-radius: 8px; padding: 8px 11px; font-size: 13px; }
+  .item.buy, .item.executed { border-left-color: var(--green); }
+  .item.sell { border-left-color: var(--amber); }
+  .item.rejected, .item.violation { border-left-color: var(--red); background: #2a1620; }
+  .item.stoploss { border-left-color: var(--red); }
+  .item .meta { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+  .item a { color: var(--accent); text-decoration: none; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge.on { background: rgba(46,189,133,.18); color: var(--green); }
+  .badge.off { background: rgba(246,70,93,.18); color: var(--red); }
+  .switch { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  #policyResult, #violationResult { font-size: 13px; margin-top: 10px; word-break: break-all; }
+  #violationResult .reason { color: var(--red); font-weight: 700; }
+  .examples { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .examples code { color: var(--text); background: var(--panel2); padding: 1px 5px; border-radius: 4px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mandate <span class="accent">— an AI trading agent that cannot break your rules</span></h1>
+  <p>Write a trading mandate in plain language. It is compiled into a policy stored <b>on-chain</b> (HSK Chain testnet),
+     and every order the autonomous agent places is checked against that policy inside the executor contract.
+     An order that breaks the mandate is rejected on-chain — the funds never move.</p>
+</header>
+
+<div class="wrap">
+  <div style="display:flex; flex-direction:column; gap:14px;">
+    <div class="card">
+      <h2>tHSK / tUSD — spot price (SimpleAMM, on-chain)</h2>
+      <div class="price"><span id="spot">–</span> <small>tUSD per tHSK</small></div>
+      <canvas id="chart" width="900" height="220"></canvas>
+      <div class="hint" id="chartHint">Waiting for price history from the agent…</div>
+    </div>
+
+    <div class="card">
+      <h2>Agent decisions &amp; on-chain events</h2>
+      <div class="feed" id="feed"><div class="hint">Loading…</div></div>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:14px;">
+    <div class="card">
+      <h2>Position &amp; P&amp;L (live from chain)</h2>
+      <div class="grid">
+        <div class="k">Position</div><div class="v" id="pos">–</div>
+        <div class="k">Entry price</div><div class="v" id="entry">–</div>
+        <div class="k">Position value</div><div class="v" id="posVal">–</div>
+        <div class="k">Unrealized P&amp;L</div><div class="v" id="pnl">–</div>
+        <div class="k">Cash (tUSD)</div><div class="v" id="cashB">–</div>
+        <div class="k">Base (tHSK)</div><div class="v" id="cashA">–</div>
+        <div class="k">Total account value</div><div class="v" id="totalVal">–</div>
+        <div class="k">Realized loss today</div><div class="v" id="lossToday">–</div>
+        <div class="k">Agent signal</div><div class="v" id="signal">–</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Active on-chain policy</h2>
+      <div class="grid">
+        <div class="k">Max single trade</div><div class="v" id="polTrade">–</div>
+        <div class="k">Max position</div><div class="v" id="polPos">–</div>
+        <div class="k">Daily loss limit</div><div class="v" id="polLoss">–</div>
+        <div class="k">Stop-loss</div><div class="v" id="polStop">–</div>
+        <div class="k">Trading</div><div class="v" id="polEnabled">–</div>
+      </div>
+      <p class="hint">Read directly from the PolicyRegistry contract — this is what the executor enforces on every order.</p>
+    </div>
+
+    <div class="card">
+      <h2>Your mandate (plain language)</h2>
+      <textarea id="mandate" placeholder="e.g. Trade conservatively: max 8% per trade, position at most 40%, stop if I lose 3% today, stop-loss 6%."></textarea>
+      <div class="examples">Try:
+        <code data-ex="Trade aggressively, max 35% per trade and keep positions under 70%.">aggressive</code>
+        <code data-ex="Konservatif saja: maks 8% per trade, posisi maksimal 40%, stop kalau rugi 3% hari ini, stop-loss 6%.">konservatif + angka eksplisit</code>
+        <code data-ex="Berhenti trading sekarang, nonaktif.">stop trading</code>
+      </div>
+      <div class="chips">
+        <div class="chip"><label>Max per trade</label><input id="inTrade" type="number" min="0" max="100" step="0.5" /><span class="unit">% of balance</span></div>
+        <div class="chip"><label>Max position</label><input id="inPos" type="number" min="0" max="100" step="0.5" /><span class="unit">% of account</span></div>
+        <div class="chip"><label>Daily loss limit</label><input id="inLoss" type="number" min="0" max="100" step="0.5" /><span class="unit">% per day</span></div>
+        <div class="chip"><label>Stop-loss</label><input id="inStop" type="number" min="0" max="100" step="0.5" /><span class="unit">% below entry</span></div>
+      </div>
+      <div class="row">
+        <label class="switch"><input type="checkbox" id="inEnabled" checked /> Trading enabled</label>
+        <button id="publishBtn">Publish policy to chain</button>
+      </div>
+      <div id="policyResult"></div>
+    </div>
+
+    <div class="card">
+      <h2>Prove the gate works</h2>
+      <p class="hint">This button orders the executor to buy with <b>3× the current max-trade limit</b>.
+         The policy gate inside the contract must reject it on-chain and no funds may move.</p>
+      <button class="danger" id="violateBtn">Try to break the policy (buy 3× the limit)</button>
+      <div id="violationResult"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const pct = (bps) => (bps / 100).toFixed(2).replace(/\.?0+$/, "") + "%";
+const num = (v, d = 2) => Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// ---------- mandate parser (rule-based, runs in the browser) ----------
+function parseMandate(text) {
+  const t = " " + text.toLowerCase() + " ";
+  let p;
+  if (/(konservatif|conservative)/.test(t)) p = { trade: 10, pos: 30, loss: 3, stop: 5 };
+  else if (/(agresif|aggressive)/.test(t)) p = { trade: 40, pos: 80, loss: 10, stop: 15 };
+  else if (/(seimbang|balanced|sedang|moderate)/.test(t)) p = { trade: 20, pos: 50, loss: 5, stop: 10 };
+  else p = { trade: 20, pos: 50, loss: 5, stop: 10 }; // balanced default
+
+  // Explicit percentages override the preset, based on nearby keywords.
+  const re = /(\d+(?:[.,]\d+)?)\s*%/g;
+  let m;
+  while ((m = re.exec(t)) !== null) {
+    const val = parseFloat(m[1].replace(",", "."));
+    const ctx = t.slice(Math.max(0, m.index - 42), m.index + m[0].length + 28);
+    if (/(stop[\s-]?loss|stoploss)/.test(ctx)) p.stop = val;
+    else if (/(rugi|kerugian|loss)/.test(ctx) && /(hari|daily|day|ini)/.test(ctx)) p.loss = val;
+    else if (/(posisi|position)/.test(ctx)) p.pos = val;
+    else if (/(trade|transaksi|order|perdagangan)/.test(ctx)) p.trade = val;
+    else if (/(rugi|kerugian|loss)/.test(ctx)) p.loss = val;
+  }
+
+  let enabled = true;
+  if (/(berhenti|nonaktif|non-aktif|matikan|disable|trading off)/.test(t)) enabled = false;
+
+  for (const k of ["trade", "pos", "loss", "stop"]) p[k] = Math.min(100, Math.max(0, p[k]));
+  return { ...p, enabled };
+}
+
+function applyParse() {
+  const p = parseMandate($("mandate").value);
+  $("inTrade").value = p.trade;
+  $("inPos").value = p.pos;
+  $("inLoss").value = p.loss;
+  $("inStop").value = p.stop;
+  $("inEnabled").checked = p.enabled;
+}
+$("mandate").addEventListener("input", applyParse);
+document.querySelectorAll(".examples code").forEach((el) => {
+  el.addEventListener("click", () => { $("mandate").value = el.dataset.ex; applyParse(); });
+});
+
+// ---------- publish policy ----------
+$("publishBtn").addEventListener("click", async () => {
+  const btn = $("publishBtn");
+  btn.disabled = true;
+  $("policyResult").textContent = "Sending setPolicy transaction…";
+  try {
+    const body = {
+      maxTradeBps: Math.round(parseFloat($("inTrade").value) * 100),
+      maxPositionBps: Math.round(parseFloat($("inPos").value) * 100),
+      dailyLossLimitBps: Math.round(parseFloat($("inLoss").value) * 100),
+      stopLossBps: Math.round(parseFloat($("inStop").value) * 100),
+      tradingEnabled: $("inEnabled").checked,
+    };
+    const r = await fetch("/api/policy", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "failed");
+    $("policyResult").innerHTML = `Policy is live on-chain. Tx: <a href="${j.explorer}" target="_blank" rel="noopener">${j.txHash}</a>`;
+    refresh();
+  } catch (e) {
+    $("policyResult").textContent = "Failed: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ---------- force violation demo ----------
+$("violateBtn").addEventListener("click", async () => {
+  const btn = $("violateBtn");
+  btn.disabled = true;
+  $("violationResult").textContent = "Sending the oversized buy order to the executor…";
+  try {
+    const r = await fetch("/api/force-violation", { method: "POST" });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "failed");
+    if (j.violated) {
+      $("violationResult").innerHTML =
+        `Rejected on-chain as designed: tried to buy <b>${num(j.attemptedAmount)} tUSD</b> while the limit is ` +
+        `<b>${num(j.limitAmount)} tUSD</b> → <span class="reason">PolicyViolation: ${j.reason}</span>. ` +
+        `No funds moved. Tx: <a href="${j.explorer}" target="_blank" rel="noopener">${j.txHash}</a>`;
+    } else {
+      $("violationResult").textContent = "Unexpected: the order was NOT rejected (policy may have been loosened). Tx: " + j.txHash;
+    }
+    refresh();
+  } catch (e) {
+    $("violationResult").textContent = "Failed: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ---------- chart ----------
+function drawChart(history) {
+  const c = $("chart");
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  if (!history || history.length < 2) {
+    $("chartHint").textContent = "Waiting for price history from the agent… (start agent/agent.js)";
+    return;
+  }
+  $("chartHint").textContent = `${history.length} price points · last updated ${new Date(history[history.length - 1].t).toLocaleTimeString()}`;
+  const prices = history.map((h) => h.price);
+  const min = Math.min(...prices), max = Math.max(...prices);
+  const pad = (max - min) * 0.12 || 1;
+  const lo = min - pad, hi = max + pad;
+  ctx.strokeStyle = "#232a3d";
+  ctx.fillStyle = "#8b93a7";
+  ctx.font = "11px sans-serif";
+  for (let i = 0; i <= 4; i++) {
+    const y = (H - 24) * (i / 4) + 6;
+    ctx.beginPath(); ctx.moveTo(44, y); ctx.lineTo(W - 8, y); ctx.stroke();
+    ctx.fillText((hi - (hi - lo) * (i / 4)).toFixed(1), 4, y + 4);
+  }
+  ctx.strokeStyle = "#4f8cff";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  prices.forEach((p, i) => {
+    const x = 44 + (W - 56) * (i / (prices.length - 1));
+    const y = 6 + (H - 30) * (1 - (p - lo) / (hi - lo));
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+// ---------- state refresh ----------
+function renderFeed(state) {
+  const items = [];
+  for (const d of (state.agentDecisions || []).slice(-14).reverse()) {
+    const cls = d.type === "REJECTED" ? "rejected" : d.type === "STOP_LOSS" ? "stoploss" : d.type === "EXECUTED" ? (d.action === "SELL" ? "sell" : "executed") : "";
+    const title = d.type === "REJECTED" ? `REJECTED: ${d.reason}` : `${d.type}${d.action && d.action !== "NONE" ? " " + d.action : ""}`;
+    items.push(`<div class="item ${cls}"><b>${title}</b> — ${d.detail || d.reason || ""}
+      <div class="meta">${new Date(d.ts).toLocaleTimeString()} · spot ${num(d.price ?? state.spotPrice, 3)}${d.txHash ? ` · <a href="${state.explorer}/tx/${d.txHash}" target="_blank" rel="noopener">tx</a>` : ""}</div></div>`);
+  }
+  for (const e of (state.events || []).slice(0, 10)) {
+    if (e.event === "PolicyViolation") {
+      items.push(`<div class="item violation"><b>On-chain PolicyViolation: ${e.reason}</b>
+        <div class="meta">block ${e.blockNumber} · <a href="${e.explorer}" target="_blank" rel="noopener">tx ${e.txHash.slice(0, 18)}…</a></div></div>`);
+    } else if (e.event === "StopLossTriggered") {
+      items.push(`<div class="item stoploss"><b>On-chain StopLossTriggered</b> — sold ${num(e.amountSold, 4)} tHSK for ${num(e.amountOut)} tUSD @ ${num(e.spotPrice, 3)}
+        <div class="meta">block ${e.blockNumber} · <a href="${e.explorer}" target="_blank" rel="noopener">tx ${e.txHash.slice(0, 18)}…</a></div></div>`);
+    } else if (e.event === "TradeExecuted") {
+      items.push(`<div class="item ${e.direction === "BUY" ? "buy" : "sell"}"><b>On-chain TradeExecuted ${e.direction}</b> — ${num(e.amountIn)} → ${num(e.amountOut, 4)} @ ${num(e.price, 3)}
+        <div class="meta">block ${e.blockNumber} · <a href="${e.explorer}" target="_blank" rel="noopener">tx ${e.txHash.slice(0, 18)}…</a></div></div>`);
+    }
+  }
+  $("feed").innerHTML = items.length ? items.join("") : '<div class="hint">No decisions or events yet.</div>';
+}
+
+async function refresh() {
+  try {
+    const r = await fetch("/api/state");
+    const s = await r.json();
+    if (s.error) throw new Error(s.error);
+    $("spot").textContent = num(s.spotPrice, 3);
+    drawChart(s.history);
+    $("pos").textContent = `${num(s.position, 4)} tHSK`;
+    $("entry").textContent = s.entryPrice ? num(s.entryPrice, 3) + " tUSD" : "–";
+    $("posVal").textContent = num(s.positionValue) + " tUSD";
+    const pnlEl = $("pnl");
+    pnlEl.textContent = (s.unrealizedPnl >= 0 ? "+" : "") + num(s.unrealizedPnl) + " tUSD";
+    pnlEl.className = "v " + (s.unrealizedPnl >= 0 ? "pos" : "neg");
+    $("cashB").textContent = num(s.balances.tUSD) + " tUSD";
+    $("cashA").textContent = num(s.balances.tHSK, 4) + " tHSK";
+    $("totalVal").textContent = num(s.totalValue) + " tUSD";
+    $("lossToday").textContent = num(s.lossToday) + " tUSD";
+    $("signal").textContent = s.signal && s.signal.emaFast !== null
+      ? `EMA5 ${num(s.signal.emaFast, 3)} / EMA13 ${num(s.signal.emaSlow, 3)}` : "warming up";
+    $("polTrade").textContent = pct(s.policy.maxTradeBps);
+    $("polPos").textContent = pct(s.policy.maxPositionBps);
+    $("polLoss").textContent = pct(s.policy.dailyLossLimitBps);
+    $("polStop").textContent = pct(s.policy.stopLossBps);
+    $("polEnabled").innerHTML = s.policy.tradingEnabled ? '<span class="badge on">ENABLED</span>' : '<span class="badge off">DISABLED</span>';
+    renderFeed(s);
+  } catch (e) {
+    $("chartHint").textContent = "State fetch failed: " + e.message;
+  }
+}
+
+applyParse();
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

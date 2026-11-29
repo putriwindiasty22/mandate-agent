@@ -1,0 +1,20 @@
+{
+  "name": "mandate-hsk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mandate — natural-language trading mandates enforced on-chain (HSK Chain Horizon, Track 1 AI Agent Trading)",
+  "type": "commonjs",
+  "scripts": {
+    "compile": "node scripts/compile.js",
+    "deploy": "node scripts/deploy.js",
+    "test": "node scripts/test-local.js",
+    "wallet": "node scripts/make-wallet.js"
+  },
+  "dependencies": {
+    "ethers": "^6.13.0",
+    "solc": "^0.8.26"
+  },
+  "devDependencies": {
+    "ganache": "^7.9.2"
+  }
+}

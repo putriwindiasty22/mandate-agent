@@ -1,0 +1,18 @@
+{
+  "chainId": 133,
+  "deployer": "0x17b49Cf6FC58e26efa531d1B3e9988E94c87D513",
+  "contracts": {
+    "tHSK": "0x9b4afabA42B2873Db01cA1C68547a278CFB2d4F2",
+    "tUSD": "0x7C576bEF0a7590e1c522Ff2aDCe47C0161266446",
+    "amm": "0xe97Ac9c83A62af8905048CC803E1C40C19d74aa5",
+    "registry": "0xbA7261e304B1bD45295d2a510E6fb4C04EC4993b",
+    "executor": "0xDC66C5945bA1976Aa40c9F1687B3cE577Cc0a8a1"
+  },
+  "transactions": {
+    "tHSK": "0x359dbd1beb051ad56f509e37de19b002e7463743194911000e04117f87844e2c",
+    "tUSD": "0xc2d09b16fd61c2693ef4bab7c7bafb98acd8ea4e25db834e573328370daab59b",
+    "amm": "0x89b00b89b77a7e83e24417158e44ce6084f4017dfecdd7997ed9790ed23fde5b",
+    "registry": "0xb6bc88658509302d32fc5d129ee10a0c205724db33f812e02f908145dc624466",
+    "executor": "0xb25e6ddbc18e3928750f8ed94cdb18c620fa24f616c964fc0939f9795618c8dc"
+  }
+}

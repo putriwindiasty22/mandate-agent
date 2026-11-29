@@ -1,0 +1,284 @@
+{
+  "contractName": "PolicyRegistry",
+  "sourceFile": "PolicyRegistry.sol",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "executor",
+          "type": "address"
+        }
+      ],
+      "name": "ExecutorRegistered",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "day",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "lossAmount",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "realizedLossToday",
+          "type": "uint256"
+        }
+      ],
+      "name": "LossRecorded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "maxTradeBps",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "maxPositionBps",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "dailyLossLimitBps",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "stopLossBps",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "tradingEnabled",
+          "type": "bool"
+        }
+      ],
+      "name": "PolicyUpdated",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "currentDay",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "executor",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getPolicy",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "maxTradeBps",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "maxPositionBps",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "dailyLossLimitBps",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "stopLossBps",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bool",
+              "name": "tradingEnabled",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct PolicyRegistry.Policy",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "lossToday",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "policy",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "maxTradeBps",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "maxPositionBps",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "dailyLossLimitBps",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "stopLossBps",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "tradingEnabled",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "realizedLossToday",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "lossAmount",
+          "type": "uint256"
+        }
+      ],
+      "name": "recordLoss",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_executor",
+          "type": "address"
+        }
+      ],
+      "name": "registerExecutor",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_maxTradeBps",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_maxPositionBps",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_dailyLossLimitBps",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_stopLossBps",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "_tradingEnabled",
+          "type": "bool"
+        }
+      ],
+      "name": "setPolicy",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x6080604052348015600f57600080fd5b50600080546001600160a01b03191633179055602d62015180426034565b6007556055565b600082605057634e487b7160e01b600052601260045260246000fd5b500490565b610792806100646000396000f3fe608060405234801561001057600080fd5b506004361061009e5760003560e01c806368fde64f1161006657806368fde64f146101375780638da5cb5b1461013f578063a09c59fb1461016a578063c34c08e51461017d578063ce1e46261461019057600080fd5b80630505c8c9146100a35780630dc79527146100ef5780634d24178b146101045780635c9302c91461011b5780636022743e14610124575b600080fd5b6002546003546004546005546006546100c0949392919060ff1685565b6040805195865260208601949094529284019190915260608301521515608082015260a0015b60405180910390f35b6101026100fd366004610678565b6101dc565b005b61010d60085481565b6040519081526020016100e6565b61010d60075481565b6101026101323660046106ca565b6103ef565b61010d61049e565b600054610152906001600160a01b031681565b6040516001600160a01b0390911681526020016100e6565b6101026101783660046106e3565b6104c3565b600154610152906001600160a01b031681565b610198610599565b6040516100e69190600060a0820190508251825260208301516020830152604083015160408301526060830151606083015260808301511515608083015292915050565b6000546001600160a01b031633146102275760405162461bcd60e51b81526020600482015260096024820152683737ba1037bbb732b960b91b60448201526064015b60405180910390fd5b61271085111561026e5760405162461bcd60e51b81526020600482015260126024820152716d61785472616465427073203e203130302560701b604482015260640161021e565b6127108411156102b85760405162461bcd60e51b81526020600482015260156024820152746d6178506f736974696f6e427073203e203130302560581b604482015260640161021e565b61271083111561030a5760405162461bcd60e51b815260206004820152601860248201527f6461696c794c6f73734c696d6974427073203e20313030250000000000000000604482015260640161021e565b6127108211156103515760405162461bcd60e51b815260206004820152601260248201527173746f704c6f7373427073203e203130302560701b604482015260640161021e565b6040805160a0808201835287825260208083018890528284018790526060808401879052851515608094850181905260028b905560038a9055600489905560058890556006805460ff19168217905585518b81529283018a90529482018890528101869052918201929092527fb91afe3c09d969a470e4953b68f605ce1efb9373c2fbfc1408402023b8bb6c81910160405180910390a15050505050565b6001546001600160a01b031633146104385760405162461bcd60e51b815260206004820152600c60248201526b3737ba1032bc32b1baba37b960a11b604482015260640161021e565b610440610650565b80600860008282546104529190610713565b909155505060075460085460408051928352602083018490528201527fd62be145d4a04b9af24240ed4b57736df2edcc06ff1dbde06ca5333fe6698f949060600160405180910390a150565b6007546000906104b1620151804261073a565b146104bc5750600090565b5060085490565b6000546001600160a01b031633146105095760405162461bcd60e51b81526020600482015260096024820152683737ba1037bbb732b960b91b604482015260640161021e565b6001600160a01b03811661054f5760405162461bcd60e51b815260206004820152600d60248201526c3d32b9379032bc32b1baba37b960991b604482015260640161021e565b600180546001600160a01b0319166001600160a01b0383169081179091556040517f12ad16bd2a8e5f789a2584f92dba7594ec459e9eb0d00b0dba8843f6c59f035b90600090a250565b6105cd6040518060a00160405280600081526020016000815260200160008152602001600081526020016000151581525090565b6001546001600160a01b031633146106165760405162461bcd60e51b815260206004820152600c60248201526b3737ba1032bc32b1baba37b960a11b604482015260640161021e565b506040805160a0810182526002548152600354602082015260045491810191909152600554606082015260065460ff161515608082015290565b600061065f620151804261073a565b9050600754811461067557600781905560006008555b50565b600080600080600060a0868803121561069057600080fd5b85359450602086013593506040860135925060608601359150608086013580151581146106bc57600080fd5b809150509295509295909350565b6000602082840312156106dc57600080fd5b5035919050565b6000602082840312156106f557600080fd5b81356001600160a01b038116811461070c57600080fd5b9392505050565b8082018082111561073457634e487b7160e01b600052601160045260246000fd5b92915050565b60008261075757634e487b7160e01b600052601260045260246000fd5b50049056fea2646970667358221220ccc361a6d6f36a1165bd79b326d50c0275421b824e8caebc90f3cc316410d95364736f6c63430008270033"
+}
