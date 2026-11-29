@@ -57,7 +57,15 @@ Ketiganya berhenti bersih dengan Ctrl+C (SIGINT). Log: `agent/market.log`, keput
 - README.md lengkap di root (konsep, arsitektur, alamat kontrak testnet + tautan explorer, cara menjalankan, panduan demo, catatan keamanan).
 - Keamanan terverifikasi: `.wallet.json` TIDAK ter-commit (dicek via `git ls-files` lokal + tree API GitHub); `node_modules/`, `*.log`, dan `agent/state.json` ter-.gitignore. Artefak kompilasi (`artifacts/`) dan `deployments.json` sengaja dimasukkan untuk juri.
 
+## Logo + Video demo — SELESAI ✅ (30 Nov 2026 ±01:35–02:00 WIB)
+- **Logo:** `logo.png` (512×512, perisai teal + "M" emas di latar gelap, teks MANDATE; sumber `logo.svg`). Ter-commit + ter-push: commit `480ed9d` "Add project logo".
+- **Video:** `video/mandate-demo.mp4` — H.264, 1280×720, **durasi 160,2 detik (2:40)**, ±4,5 MB (track audio AAC senyap). Direkam dari UI asli (Playwright `recordVideo`, chromium headless) menjalankan skenario 5 beat: kartu judul → dashboard live → mandat konservatif diketik & di-publish (panel policy on-chain berubah ke 10/30/3/5, tx terlihat) → tombol "Try to break the policy" ditolak on-chain `PolicyViolation: MAX_TRADE_SIZE` → policy seimbang 20/50/5/10 dipulihkan + kartu penutup (alamat kontrak + repo). Naskah narasi: `video/narration.txt`; bahan kerja: `video/record.mjs`, `video/raw/` (webm mentah), `video/shots/` (thumbnail verifikasi).
+- **Tanpa narasi suara:** TTS tidak tersedia dari sandbox ini — edge-tts (timeout ke speech.platform.bing.com) dan gTTS (respons kosong) sama-sama terblokir egress. Sesuai rencana fallback, seluruh teks narasi dibakar ke video sebagai caption overlay Bahasa Inggris per beat + kartu judul/penutup. Bila ingin voice-over, rekam `video/narration.txt` di mesin lain lalu mux dengan ffmpeg.
+- **Perbaikan yang ditemukan dari rekaman pertama (sudah ter-commit `d63d665` + push):**
+  1. `ui/server.js` crash oleh rejection ethers tak tertangani ("block range too large" dari RPC publik) — ditambah guard `unhandledRejection`, rentang `fetchEvents` dipersempit (1500/400/100 blok) dan `getBlockNumber` dipindah ke dalam try.
+  2. Parser mandat `ui/index.html` salah menugaskan persen antar-klausa (mandat konservatif ter-parse posisi 3% bukan 30%; mandat seimbang ter-parse 20/20/50/10). Diperbaiki: tiap angka ditugaskan dari klausa yang mendahuluinya sejak angka sebelumnya (+ look-ahead pendek bila klausa tak menyebut field). Terverifikasi pada 5 teks contoh (10/30/3/5, 20/50/5/10, 35/70, 8/40/3/6, stop→disabled).
+- Keadaan akhir sesi rekaman (semua proses demo sudah dihentikan bersih): policy on-chain kembali seimbang 20/50/5/10 enabled; agen membeli lagi di akhir sesi — posisi 18,7887 tHSK, total nilai akun 20.358,77 tUSD (modal awal 20.000).
+
 ## Langkah berikutnya
-1. Jalankan tiga komponen untuk sesi demo/video: market bot → agen → UI.
-2. Rekam video demo (mandat → publish policy → agen trade → coba langgar → stop-loss skenario).
-3. Submit DoraHacks sebelum 3 Des 2026 11:00 WIB.
+1. Submit DoraHacks sebelum 3 Des 2026 11:00 WIB — lampirkan repo + `video/mandate-demo.mp4` (atau tautan videonya).
+2. (Opsional) Tambahkan voice-over dari `video/narration.txt` bila dikerjakan di mesin dengan akses TTS.
